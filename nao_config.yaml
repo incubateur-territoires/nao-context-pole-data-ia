@@ -1,1 +1,9 @@
 project_name: data-transverse
+databases:
+  - name: postgres-datalake
+    type: postgres
+    host: "{{ env('DATALAKE_DB_HOST') }}"
+    port: "{{ env('DATALAKE_DB_PORT') }}"
+    database: "{{ env('DATALAKE_DB_NAME') }}"
+    user: "{{ env('DATALAKE_DB_USER') }}"
+    password: "{{ env('DATALAKE_DB_PASSWORD') }}"
