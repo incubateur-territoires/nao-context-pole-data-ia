@@ -1,0 +1,21 @@
+# cloned context repos (dbt-anct, generateur-fiches-anct, airflow) - fetched by `nao sync`, not source of truth here
+repos/*
+!repos/.gitkeep
+
+# secrets / local credentials
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+credentials*.json
+
+# OS / editor
+.DS_Store
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+.agents/

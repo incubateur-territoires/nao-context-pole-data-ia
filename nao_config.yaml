@@ -1,9 +1,38 @@
+# Configuration documentation:
+# https://docs.getnao.io/nao-agent/context-builder/configuration#nao_config-yaml
+
 project_name: data-transverse
 databases:
-  - name: postgres-datalake
-    type: postgres
-    host: "{{ env('DATALAKE_DB_HOST') }}"
-    port: "{{ env('DATALAKE_DB_PORT') }}"
-    database: "{{ env('DATALAKE_DB_NAME') }}"
-    user: "{{ env('DATALAKE_DB_USER') }}"
-    password: "{{ env('DATALAKE_DB_PASSWORD') }}"
+- type: postgres
+  name: postgres-datalake
+  include:
+  - dbt_reporting.*
+  exclude: []
+  exclude_columns: []
+  templates:
+  - columns
+  - preview
+  - description
+  query_history_exclude_patterns: []
+  profiling:
+    refresh_policy: always
+    interval_days: 7
+  host: "{{ env('DATALAKE_DB_HOST') }}"
+  port: "{{ env('DATALAKE_DB_PORT') }}"
+  database: "{{ env('DATALAKE_DB_NAME') }}"
+  user: "{{ env('DATALAKE_DB_USER') }}"
+  password: "{{ env('DATALAKE_DB_PASSWORD') }}"
+
+repos:
+- name: dbt-anct
+  url: git@gitlab.com:incubateur-territoires/startups/donnees-et-territoires/dbt-anct.git
+  include: []
+  exclude: []
+- name: generateur-fiches-anct
+  url: git@gitlab.com:incubateur-territoires/startups/donnees-et-territoires/generateur-fiches-anct.git
+  include: []
+  exclude: []
+- name: airflow
+  url: git@gitlab.com:incubateur-territoires/startups/data/airflow.git
+  include: []
+  exclude: []
