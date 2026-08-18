@@ -1,0 +1,4 @@
+Contact: mailto:donnees@incubateur.anct.gouv.fr
+Expires: 2027-08-18T00:00:00.000Z
+Preferred-Languages: fr, en
+Policy: https://github.com/incubateur-territoires/nao-context-pole-data-ia/blob/main/CONTRIBUTING.md
