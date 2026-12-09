@@ -8,24 +8,25 @@ Sources (Grist, exports programmes, référentiels COG)
         ▼
    PostgreSQL datalake  ──dbt (dbt-anct)──▶  schéma dbt_reporting
         │                                          │
-        │                                          ▼
-        │                                     PostgREST + openapi-filter
-        │                                          │
-        ▼                                          ▼
-    Airflow (orchestration, DAG dbt_build)   Générateur de fiches (Next.js)
-                                                    │
-                                              Grist (maille commune/EPCI)
-                                                    │
-                                                    ▼
-                                          Scaleway S3 → Edge → fiches.incubateur.anct.gouv.fr
+        │                            ┌─────────────┼──────────────┐
+        │                            ▼             ▼              ▼
+        │                  Générateur de fiches  Superset        nao
+        │                  (connexion directe,   (BI, connexion  (agent IA,
+        │                   toutes mailles)        directe)       connexion directe)
+        ▼                            │
+    Airflow (orchestration, DAG dbt_build)
+                                      ▼
+                          Scaleway S3 → Edge → fiches.incubateur.anct.gouv.fr
 ```
+
+> Un service PostgREST + openapi-filter est déployé sur `dbt_reporting` mais n'est utilisé par aucun des trois consommateurs ci-dessus (générateur, Superset, nao) — tous se connectent directement en PostgreSQL. Voir le README de `dbt-anct`, section "Consommateurs de `dbt_reporting`".
 
 ## Composants et dépôts
 
 | Dépôt (contexte nao) | Rôle |
 |---|---|
-| `dbt-anct` | Transformation SQL du datalake PostgreSQL. Modèles `staging/` → `marts/` → `reporting/` (schéma exposé `dbt_reporting`). Contient aussi l'image PostgREST qui expose `dbt_reporting` en API REST. |
-| `generateur-fiches-anct` | Application Next.js qui génère les fiches territoriales (HTML + PDF) à partir de PostgREST (mailles région/département/national) et de Grist (mailles commune/EPCI). Templates MDX dans un dépôt séparé (`templates-fiches-anct`, non inclus dans ce contexte nao). |
+| `dbt-anct` | Transformation SQL du datalake PostgreSQL. Modèles `staging/` → `marts/` → `reporting/` (schéma exposé `dbt_reporting`). Contient aussi l'image PostgREST qui expose `dbt_reporting` en API REST — déployée mais non consommée par le générateur, Superset ou nao (tous en connexion directe). |
+| `generateur-fiches-anct` | Application Next.js qui génère les fiches territoriales (HTML + PDF) par connexion PostgreSQL directe à `dbt_reporting`, pour **toutes les mailles** (région/département/national/commune/EPCI) — pas de source Grist pour les indicateurs. Templates MDX dans un dépôt séparé (`templates-fiches-anct`, non inclus dans ce contexte nao). |
 | `airflow` | Orchestrateur (CeleryExecutor). Exécute quotidiennement (6h UTC) le DAG `dbt_build`, aussi déclenchable via l'API REST par la CI de `dbt-anct` après chaque déploiement d'image. |
 
 ## Base de données interrogée par l'agent nao

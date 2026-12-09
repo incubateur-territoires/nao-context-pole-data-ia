@@ -52,8 +52,12 @@ remontent dans le datalake puis sont transformés par dbt.
 
 ## Consommateurs des données de reporting
 
-Le schéma `dbt_reporting` (exposé par PostgREST) alimente notamment le
-**générateur de fiches territoriales** (fiches.incubateur.anct.gouv.fr),
-utilisé par les collectivités et les préfectures pour consulter des
-indicateurs par maille (région, département, national — commune et EPCI
-passent par Grist, hors périmètre de ce datalake).
+Le schéma `dbt_reporting` alimente notamment le **générateur de fiches
+territoriales** (fiches.incubateur.anct.gouv.fr, connexion PostgreSQL
+directe), utilisé par les collectivités et les préfectures pour consulter
+des indicateurs par maille — région, département, national, **et aussi**
+commune et EPCI, qui passent par ce même datalake (pas par Grist ; ces
+mailles restent désactivées côté sélection dans l'interface pour une raison
+indépendante). `dbt_reporting` alimente également Superset (BI interne).
+PostgREST expose aussi ce schéma en API REST mais n'est consommé par aucun
+de ces usages.
